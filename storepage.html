@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store</title>
+    <style>
+        * {
+            cursor: url("cursor.png"), auto;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #1d0d1b url("closed.png") center / cover no-repeat fixed;
+        }
+
+        .wardrobe-button {
+            position: fixed;
+            top: 17%;
+            left: 47%;
+            z-index: 1;
+            width: 32%;
+            height: 51%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        body:not(.wardrobe-open):has(.wardrobe-button:hover),
+        body:not(.wardrobe-open):has(.wardrobe-button:focus-visible) {
+            background-image: url("open.png");
+        }
+
+        body.wardrobe-open {
+            background-image: url("interior2.png");
+        }
+
+        body.wardrobe-open .wardrobe-button {
+            display: none;
+        }
+
+        .shirt-hotspots {
+            position: fixed;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .shirt-link {
+            position: absolute;
+            top: 24%;
+            height: 50%;
+            background: transparent;
+            pointer-events: auto;
+        }
+
+        .shirt-link:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .shirt-link-dark {
+            left: 14.5%;
+            width: 34%;
+        }
+
+        .shirt-link-light {
+            left: 49.2%;
+            width: 36%;
+        }
+
+        .wardrobe-button:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+    </style>
+</head>
+<body>
+    <button class="wardrobe-button" type="button" aria-label="Open the wardrobe interior"></button>
+    <nav class="shirt-hotspots" aria-label="Shop shirts" hidden>
+        <a class="shirt-link shirt-link-dark" href="https://www.acid-girl.com/shop/p/arsenalthermal" aria-label="Shop the dark shirt"></a>
+        <a class="shirt-link shirt-link-light" href="https://www.acid-girl.com/shop/p/aresnalthermal2" aria-label="Shop the light shirt"></a>
+    </nav>
+    <script>
+        const wardrobeButton = document.querySelector(".wardrobe-button");
+        const shirtHotspots = document.querySelector(".shirt-hotspots");
+        const interiorImage = new Image();
+
+        function positionShirtHotspots() {
+            if (shirtHotspots.hidden || !interiorImage.naturalWidth) return;
+
+            const scale = Math.max(
+                window.innerWidth / interiorImage.naturalWidth,
+                window.innerHeight / interiorImage.naturalHeight
+            );
+            const width = interiorImage.naturalWidth * scale;
+            const height = interiorImage.naturalHeight * scale;
+            shirtHotspots.style.left = `${(window.innerWidth - width) / 2}px`;
+            shirtHotspots.style.top = `${(window.innerHeight - height) / 2}px`;
+            shirtHotspots.style.width = `${width}px`;
+            shirtHotspots.style.height = `${height}px`;
+        }
+
+        interiorImage.addEventListener("load", positionShirtHotspots);
+        interiorImage.addEventListener("error", () => {
+            console.error("Could not load interior2.png for the shirt links.");
+        });
+        interiorImage.src = "interior2.png";
+        window.addEventListener("resize", positionShirtHotspots);
+
+        wardrobeButton.addEventListener("click", () => {
+            document.body.classList.add("wardrobe-open");
+            shirtHotspots.hidden = false;
+            positionShirtHotspots();
+        });
+    </script>
+</body>
+</html>
